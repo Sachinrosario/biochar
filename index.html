@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biochar Business Plan Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --forest: #0a4a35;
+  --green: #0f6e56;
+  --mint: #1d9e75;
+  --sage: #5dcaa5;
+  --pale: #e1f5ee;
+  --amber: #c47d17;
+  --amber-light: #fef3dc;
+  --red: #b83232;
+  --red-light: #fdeaea;
+  --ink: #12120f;
+  --muted: #5a5a52;
+  --border: #dddbd2;
+  --bg: #f8f7f3;
+  --white: #ffffff;
+  --card: #ffffff;
+  --step-done: #0f6e56;
+  --step-active: #12120f;
+  --step-pending: #c8c6be;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER ─── */
+.header {
+  background: var(--forest);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-mark {
+  width: 32px; height: 32px;
+  background: var(--mint);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.header-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+.header-sub { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+.header-badge {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ─── LAYOUT ─── */
+.layout {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  min-height: calc(100vh - 62px);
+}
+
+/* ─── LEFT: FORM PANEL ─── */
+.form-panel {
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  max-height: calc(100vh - 62px);
+  position: sticky;
+  top: 62px;
+}
+
+.step-nav {
+  padding: 20px 24px 0;
+  display: flex;
+  gap: 0;
+}
+.step-dot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+}
+.step-dot:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: calc(50% + 12px);
+  right: calc(-50% + 12px);
+  height: 2px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.step-dot.done:not(:last-child)::after { background: var(--mint); }
+.step-circle {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+.step-dot.done .step-circle { background: var(--mint); border-color: var(--mint); color: #fff; }
+.step-dot.active .step-circle { background: var(--forest); border-color: var(--forest); color: #fff; }
+.step-label { font-size: 9px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.step-dot.active .step-label { color: var(--forest); }
+.step-dot.done .step-label { color: var(--mint); }
+
+.form-body { padding: 24px; }
+.form-step { display: none; }
+.form-step.active { display: block; }
+
+.step-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+.step-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px rgba(29,158,117,0.1);
+  background: var(--white);
+}
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5a52' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+/* Checkbox grid */
+.checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+.checkbox-item:hover { border-color: var(--sage); background: var(--pale); }
+.checkbox-item.checked { border-color: var(--mint); background: var(--pale); }
+.checkbox-item input[type="checkbox"] { display: none; }
+.check-icon {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.checkbox-item.checked .check-icon { background: var(--mint); border-color: var(--mint); }
+.check-tick { width: 8px; height: 8px; fill: none; stroke: #fff; stroke-width: 2; display: none; }
+.checkbox-item.checked .check-tick { display: block; }
+.check-text { font-size: 13px; color: var(--ink); font-weight: 500; line-height: 1.3; }
+
+/* Radio cards */
+.radio-stack { display: flex; flex-direction: column; gap: 8px; }
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+.radio-card:hover { border-color: var(--sage); background: var(--pale); }
+.radio-card.selected { border-color: var(--mint); background: var(--pale); }
+.radio-card input[type="radio"] { display: none; }
+.radio-dot {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.radio-card.selected .radio-dot { border-color: var(--mint); }
+.radio-inner { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); display: none; }
+.radio-card.selected .radio-inner { display: block; }
+.radio-text strong { display: block; font-size: 13px; color: var(--ink); font-weight: 600; }
+.radio-text span { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* Range slider */
+.range-wrap { position: relative; }
+.range-wrap input[type="range"] {
+  width: 100%;
+  height: 6px;
+  border: none;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--mint) 0%, var(--mint) var(--pct, 30%), var(--border) var(--pct, 30%), var(--border) 100%);
+  outline: none;
+  cursor: pointer;
+  padding: 0;
+  -webkit-appearance: none;
+}
+.range-wrap input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--forest);
+  border: 3px solid var(--white);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+.range-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.range-value {
+  text-align: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: 8px;
+}
+
+/* Buttons */
+.btn-row { display: flex; gap: 10px; margin-top: 24px; }
+.btn {
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--forest); color: #fff; flex: 1; justify-content: center; }
+.btn-primary:hover { background: var(--green); transform: translateY(-1px); }
+.btn-secondary { background: var(--bg); color: var(--ink); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-ghost { background: transparent; color: var(--muted); padding: 12px 14px; }
+
+/* Progress bar */
+.form-progress {
+  height: 3px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.form-progress-fill {
+  height: 100%;
+  background: var(--mint);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── RIGHT: RESULTS PANEL ─── */
+.results-panel {
+  overflow-y: auto;
+  max-height: calc(100vh - 62px);
+  background: var(--bg);
+  padding: 28px 32px;
+}
+
+.results-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+.results-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.results-title span { color: var(--mint); }
+.results-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pale);
+  border: 1px solid var(--sage);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* Metric cards */
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.metric-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  transition: transform 0.2s;
+}
+.metric-card:hover { transform: translateY(-2px); }
+.metric-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+  transition: color 0.3s;
+}
+.metric-label { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.metric-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+.delta-up { background: var(--pale); color: var(--green); }
+.delta-warn { background: var(--amber-light); color: var(--amber); }
+.delta-bad { background: var(--red-light); color: var(--red); }
+
+/* Section blocks */
+.section-block {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.section-block-head {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.section-block-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-block-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.section-block-body { padding: 20px; }
+
+/* Gap analysis */
+.gap-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bg);
+}
+.gap-row:last-child { border-bottom: none; }
+.gap-label { font-size: 13px; color: var(--ink); flex: 1; font-weight: 500; }
+.gap-bar-wrap { width: 120px; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.gap-bar { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.gap-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  min-width: 56px;
+  text-align: center;
+}
+.status-done { background: var(--pale); color: var(--green); }
+.status-gap { background: var(--red-light); color: var(--red); }
+.status-partial { background: var(--amber-light); color: var(--amber); }
+
+/* Priority actions */
+.action-list { display: flex; flex-direction: column; gap: 10px; }
+.action-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+.action-item:hover { border-color: var(--sage); background: var(--white); }
+.action-rank {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+  color: #fff;
+}
+.rank-1 { background: var(--red); }
+.rank-2 { background: var(--amber); }
+.rank-3 { background: var(--mint); }
+.rank-4 { background: var(--sage); }
+.rank-5 { background: var(--muted); }
+.action-content { flex: 1; min-width: 0; }
+.action-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.action-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.action-meta {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: 5px;
+  display: inline-block;
+}
+.meta-now { background: var(--red-light); color: var(--red); }
+.meta-week { background: var(--amber-light); color: var(--amber); }
+.meta-month { background: var(--pale); color: var(--green); }
+
+/* Revenue chart */
+.rev-chart { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding-bottom: 24px; position: relative; }
+.rev-chart::after {
+  content: '';
+  position: absolute;
+  bottom: 24px; left: 0; right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.rev-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.rev-bar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  min-height: 4px;
+  transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+.rev-bar-label { font-size: 10px; color: var(--muted); text-align: center; }
+.rev-bar-value { font-size: 11px; font-weight: 700; text-align: center; }
+
+/* Phase timeline */
+.phase-timeline { display: flex; gap: 0; overflow: hidden; border-radius: 10px; }
+.phase-block {
+  flex: 1;
+  padding: 14px 12px;
+  transition: all 0.3s;
+  cursor: default;
+}
+.phase-block:hover { filter: brightness(0.95); }
+.phase-block-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-bottom: 3px; }
+.phase-block-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.phase-block-meta { font-size: 11px; opacity: 0.8; }
+.ph1 { background: var(--forest); color: #fff; }
+.ph2 { background: var(--green); color: #fff; }
+.ph3 { background: #c8790f; color: #fff; }
+.ph4 { background: var(--purple, #4a3fa3); color: #fff; }
+
+/* Roadmap items */
+.roadmap-list { display: flex; flex-direction: column; gap: 0; }
+.roadmap-item {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bg);
+  position: relative;
+}
+.roadmap-item:last-child { border-bottom: none; }
+.roadmap-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 24px;
+}
+.roadmap-node {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.roadmap-connector {
+  width: 2px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 3px;
+  min-height: 20px;
+}
+.roadmap-content { flex: 1; padding-top: 1px; }
+.roadmap-step-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.roadmap-step-body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.roadmap-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.roadmap-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* Revenue projection table */
+.proj-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.proj-table th { text-align: left; padding: 8px 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 2px solid var(--border); }
+.proj-table td { padding: 10px 10px; border-bottom: 1px solid var(--bg); font-weight: 500; }
+.proj-table tr:last-child td { border-bottom: none; font-weight: 700; }
+.proj-table tr.highlight td { background: var(--pale); }
+.num-green { color: var(--green); font-weight: 700; }
+.num-amber { color: var(--amber); font-weight: 700; }
+.num-purple { color: #4a3fa3; font-weight: 700; }
+
+/* Contact cards */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.contact-card {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+.contact-card:hover { border-color: var(--sage); background: var(--pale); }
+.contact-name { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.contact-action { font-size: 11px; color: var(--muted); line-height: 1.4; margin-bottom: 5px; }
+.contact-url { font-size: 10px; font-weight: 600; color: var(--mint); }
+
+/* Alert callout */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.alert-text { font-size: 12px; line-height: 1.6; }
+.alert-danger { background: var(--red-light); border: 1px solid #f5c0c0; }
+.alert-danger .alert-title { color: var(--red); }
+.alert-danger .alert-text { color: #7a2020; }
+.alert-warn { background: var(--amber-light); border: 1px solid #f5daa0; }
+.alert-warn .alert-title { color: var(--amber); }
+.alert-warn .alert-text { color: #7a4a10; }
+.alert-success { background: var(--pale); border: 1px solid #9FE1CB; }
+.alert-success .alert-title { color: var(--green); }
+.alert-success .alert-text { color: #1a5540; }
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-icon {
+  font-size: 52px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+.empty-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; line-height: 1.6; max-width: 300px; }
+
+/* Animations */
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .form-panel { position: relative; top: 0; max-height: none; }
+  .results-panel { max-height: none; padding: 20px; }
+  .metrics-row { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .header { padding: 14px 16px; }
+  .header-badge { display: none; }
+  .metrics-row { grid-template-columns: 1fr 1fr; }
+  .phase-timeline { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="header-mark">🌱</div>
+    <div>
+      <div class="header-title">Biochar Business Plan Builder</div>
+      <div class="header-sub">Interactive scale-up planner · Karnataka & India</div>
+    </div>
+  </div>
+  <div class="header-badge">Live Plan Generator</div>
+</header>
+
+<div class="layout">
+
+  <!-- ── FORM PANEL ── -->
+  <div class="form-panel">
+    <div class="form-progress"><div class="form-progress-fill" id="progressFill" style="width:25%"></div></div>
+
+    <div style="padding: 16px 24px 0;">
+      <div class="step-nav" id="stepNav">
+        <div class="step-dot active" onclick="gotoStep(1)" id="dot1">
+          <div class="step-circle">1</div>
+          <div class="step-label">About</div>
+        </div>
+        <div class="step-dot" onclick="gotoStep(2)" id="dot2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Assets</div>
+        </div>
+        <div class="step-dot" onclick="gotoStep(3)" id="dot3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Capacity</div>
+        </div>
+        <div class="step-dot" onclick="gotoStep(4)" id="dot4">
+          <div class="step-circle">4</div>
+          <div class="step-label">Goals</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-body">
+
+      <!-- STEP 1 -->
+      <div class="form-step active" id="step1">
+        <div class="step-heading">Tell us about<br>your business</div>
+        <div class="step-sub">Basic details help us tailor the roadmap to your specific situation.</div>
+
+        <div class="field">
+          <label>Business / Owner Name</label>
+          <input type="text" id="bizName" placeholder="e.g. GreenChar Pvt Ltd" oninput="updatePlan()">
+        </div>
+
+        <div class="field">
+          <label>State / Region</label>
+          <select id="bizState" onchange="updatePlan()">
+            <option value="">Select your state</option>
+            <option value="karnataka" selected>Karnataka</option>
+            <option value="andhra">Andhra Pradesh</option>
+            <option value="telangana">Telangana</option>
+            <option value="maharashtra">Maharashtra</option>
+            <option value="gujarat">Gujarat</option>
+            <option value="tamilnadu">Tamil Nadu</option>
+            <option value="kerala">Kerala</option>
+            <option value="punjab">Punjab</option>
+            <option value="haryana">Haryana</option>
+            <option value="mp">Madhya Pradesh</option>
+            <option value="up">Uttar Pradesh</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Business Stage</label>
+          <div class="radio-stack">
+            <label class="radio-card" id="stage_idea">
+              <input type="radio" name="stage" value="idea" onchange="selectRadio(this)">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Just starting / idea stage</strong>
+                <span>No production yet, exploring the opportunity</span>
+              </div>
+            </label>
+            <label class="radio-card" id="stage_prod">
+              <input type="radio" name="stage" value="production" onchange="selectRadio(this)">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Production set up, no sales yet</strong>
+                <span>Reactor running but haven't started selling</span>
+              </div>
+            </label>
+            <label class="radio-card selected" id="stage_sales">
+              <input type="radio" name="stage" value="sales" checked onchange="selectRadio(this)">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Some sales, want to scale</strong>
+                <span>Selling but want 10× growth</span>
+              </div>
+            </label>
+            <label class="radio-card" id="stage_established">
+              <input type="radio" name="stage" value="established" onchange="selectRadio(this)">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Established, expanding</strong>
+                <span>Good revenue, targeting new markets</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Primary Feedstock</label>
+          <select id="feedstock" onchange="updatePlan()">
+            <option value="agri_residue">Agricultural residue (cotton, maize, jowar)</option>
+            <option value="coffee_husk">Coffee husks</option>
+            <option value="coconut_shell">Coconut shells</option>
+            <option value="sugarcane">Sugarcane bagasse</option>
+            <option value="rice_straw">Rice/paddy straw</option>
+            <option value="wood_waste">Wood waste / sawdust</option>
+            <option value="bamboo">Bamboo</option>
+            <option value="mixed">Mixed / multiple feedstocks</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="form-step" id="step2">
+        <div class="step-heading">What do you<br>have in place?</div>
+        <div class="step-sub">Select everything that currently exists in your business. This shapes your gap analysis.</div>
+
+        <div class="field">
+          <label>Infrastructure & Certifications</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item checked" id="cb_reactor" onclick="toggleCheck(this,'reactor')">
+              <input type="checkbox" checked>
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Pyrolysis reactor</span>
+            </label>
+            <label class="checkbox-item" id="cb_ebc" onclick="toggleCheck(this,'ebc')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">EBC / IBI Certification</span>
+            </label>
+            <label class="checkbox-item" id="cb_fco" onclick="toggleCheck(this,'fco')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">FCO Registration</span>
+            </label>
+            <label class="checkbox-item" id="cb_msme" onclick="toggleCheck(this,'msme')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">MSME / Startup India</span>
+            </label>
+            <label class="checkbox-item" id="cb_lab" onclick="toggleCheck(this,'lab')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Lab test report</span>
+            </label>
+            <label class="checkbox-item" id="cb_pvtltd" onclick="toggleCheck(this,'pvtltd')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Pvt Ltd company</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <label>Sales & Market Channels</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item" id="cb_fpo" onclick="toggleCheck(this,'fpo')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">FPO partnerships</span>
+            </label>
+            <label class="checkbox-item" id="cb_dealers" onclick="toggleCheck(this,'dealers')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Agri-dealer network</span>
+            </label>
+            <label class="checkbox-item" id="cb_carbon" onclick="toggleCheck(this,'carbon')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Carbon credits (Puro.earth)</span>
+            </label>
+            <label class="checkbox-item" id="cb_export" onclick="toggleCheck(this,'export')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Export / IEC</span>
+            </label>
+            <label class="checkbox-item" id="cb_digital" onclick="toggleCheck(this,'digital')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Digital / WhatsApp sales</span>
+            </label>
+            <label class="checkbox-item" id="cb_govtscheme" onclick="toggleCheck(this,'govtscheme')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Govt scheme funding</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="form-step" id="step3">
+        <div class="step-heading">Capacity &<br>Economics</div>
+        <div class="step-sub">Numbers help us calculate accurate revenue projections and identify your biggest growth levers.</div>
+
+        <div class="field">
+          <label>Current Production</label>
+          <div class="range-value" id="prodVal">50 tonnes/month</div>
+          <div class="range-wrap">
+            <input type="range" min="1" max="500" value="50" id="production"
+              oninput="updateRange(this,'prodVal',v=>v+' tonnes/month'); updatePlan()" style="--pct:10%">
+          </div>
+          <div class="range-labels"><span>1 t/mo</span><span>500 t/mo</span></div>
+        </div>
+
+        <div class="field">
+          <label>Current Selling Price</label>
+          <div class="range-value" id="priceVal">₹18/kg</div>
+          <div class="range-wrap">
+            <input type="range" min="5" max="80" value="18" id="sellingPrice"
+              oninput="updateRange(this,'priceVal',v=>'₹'+v+'/kg'); updatePlan()" style="--pct:17%">
+          </div>
+          <div class="range-labels"><span>₹5/kg</span><span>₹80/kg</span></div>
+        </div>
+
+        <div class="field">
+          <label>Production Cost</label>
+          <div class="range-value" id="costVal">₹10/kg</div>
+          <div class="range-wrap">
+            <input type="range" min="3" max="40" value="10" id="prodCost"
+              oninput="updateRange(this,'costVal',v=>'₹'+v+'/kg'); updatePlan()" style="--pct:19%">
+          </div>
+          <div class="range-labels"><span>₹3/kg</span><span>₹40/kg</span></div>
+        </div>
+
+        <div class="field">
+          <label>Target Market (select all that apply)</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item checked" id="tm_farmers" onclick="toggleCheck(this,'tm_farmers')">
+              <input type="checkbox" checked>
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Small farmers</span>
+            </label>
+            <label class="checkbox-item" id="tm_hort" onclick="toggleCheck(this,'tm_hort')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Horticulture / estates</span>
+            </label>
+            <label class="checkbox-item" id="tm_industrial" onclick="toggleCheck(this,'tm_industrial')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Industrial B2B</span>
+            </label>
+            <label class="checkbox-item" id="tm_carbon" onclick="toggleCheck(this,'tm_carbon')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Carbon credits</span>
+            </label>
+            <label class="checkbox-item" id="tm_export" onclick="toggleCheck(this,'tm_export')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Export markets</span>
+            </label>
+            <label class="checkbox-item" id="tm_govt" onclick="toggleCheck(this,'tm_govt')">
+              <input type="checkbox">
+              <div class="check-icon"><svg class="check-tick" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2"/></svg></div>
+              <span class="check-text">Govt / tenders</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="form-step" id="step4">
+        <div class="step-heading">Goals &<br>Timeline</div>
+        <div class="step-sub">Define your scale ambition so we can calibrate the right 36-month roadmap for you.</div>
+
+        <div class="field">
+          <label>Primary Goal</label>
+          <div class="radio-stack">
+            <label class="radio-card" id="goal_revenue" onclick="selectRadio(document.querySelector('[name=goal][value=revenue]'))">
+              <input type="radio" name="goal" value="revenue" onchange="selectRadio(this); updatePlan()">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Maximize revenue quickly</strong>
+                <span>Focus on sales channels and distribution first</span>
+              </div>
+            </label>
+            <label class="radio-card selected" id="goal_carbon" onclick="selectRadio(document.querySelector('[name=goal][value=carbon]'))">
+              <input type="radio" name="goal" value="carbon" checked onchange="selectRadio(this); updatePlan()">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Build carbon credit revenue</strong>
+                <span>Certify and list on international registries</span>
+              </div>
+            </label>
+            <label class="radio-card" id="goal_scale" onclick="selectRadio(document.querySelector('[name=goal][value=scale]'))">
+              <input type="radio" name="goal" value="scale" onchange="selectRadio(this); updatePlan()">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Scale production capacity</strong>
+                <span>Expand to multiple units and states</span>
+              </div>
+            </label>
+            <label class="radio-card" id="goal_export" onclick="selectRadio(document.querySelector('[name=goal][value=export]'))">
+              <input type="radio" name="goal" value="export" onchange="selectRadio(this); updatePlan()">
+              <div class="radio-dot"><div class="radio-inner"></div></div>
+              <div class="radio-text">
+                <strong>Enter export markets</strong>
+                <span>EU markets and international buyers</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Scale Target (tonnes/month in 36 months)</label>
+          <div class="range-value" id="targetVal">500 tonnes/month</div>
+          <div class="range-wrap">
+            <input type="range" min="50" max="5000" step="50" value="500" id="targetProd"
+              oninput="updateRange(this,'targetVal',v=>v+' tonnes/month'); updatePlan()" style="--pct:9%">
+          </div>
+          <div class="range-labels"><span>50 t/mo</span><span>5,000 t/mo</span></div>
+        </div>
+
+        <div class="field">
+          <label>Investment Budget Available</label>
+          <select id="budget" onchange="updatePlan()">
+            <option value="low">Under ₹25 lakhs</option>
+            <option value="medium" selected>₹25 – ₹1 crore</option>
+            <option value="high">₹1 – ₹5 crore</option>
+            <option value="vhigh">₹5 crore+</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+          <button class="btn btn-primary" onclick="generateFull()">Generate Full Plan ✦</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RESULTS PANEL ── -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">Your plan appears here</div>
+      <div class="empty-sub">Fill in the form on the left and your personalized biochar business roadmap will build in real time.</div>
+    </div>
+    <div id="planContent" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── STATE ───
+const state = {
+  currentStep: 1,
+  checks: { reactor: true },
+  name: '', state: 'karnataka', stage: 'sales',
+  feedstock: 'agri_residue',
+  production: 50, price: 18, cost: 10,
+  target: 500, budget: 'medium', goal: 'carbon',
+  markets: { tm_farmers: true }
+};
+
+// ─── STEP NAVIGATION ───
+function nextStep() {
+  if (state.currentStep < 4) gotoStep(state.currentStep + 1);
+}
+function prevStep() {
+  if (state.currentStep > 1) gotoStep(state.currentStep - 1);
+}
+function gotoStep(n) {
+  document.querySelector(`#step${state.currentStep}`).classList.remove('active');
+  document.querySelector(`#dot${state.currentStep}`).classList.remove('active');
+  document.querySelector(`#dot${state.currentStep}`).classList.add('done');
+  state.currentStep = n;
+  document.querySelector(`#step${n}`).classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.remove('active');
+    if (i + 1 < n) d.classList.add('done');
+    if (i + 1 === n) { d.classList.add('active'); d.classList.remove('done'); }
+    if (i + 1 > n) { d.classList.remove('done'); d.classList.remove('active'); }
+  });
+  document.getElementById('progressFill').style.width = (n / 4 * 100) + '%';
+  updatePlan();
+}
+
+// ─── INTERACTIONS ───
+function selectRadio(el) {
+  if (!el) return;
+  const name = el.name;
+  document.querySelectorAll(`[name="${name}"]`).forEach(r => {
+    r.closest('.radio-card').classList.remove('selected');
+  });
+  el.closest('.radio-card').classList.add('selected');
+  if (name === 'stage') state.stage = el.value;
+  if (name === 'goal') state.goal = el.value;
+  updatePlan();
+}
+
+function toggleCheck(el, key) {
+  el.classList.toggle('checked');
+  state.checks[key] = el.classList.contains('checked');
+  state.markets[key] = el.classList.contains('checked');
+  const cb = el.querySelector('input[type="checkbox"]');
+  if (cb) cb.checked = el.classList.contains('checked');
+  updatePlan();
+}
+
+function updateRange(el, valId, fmt) {
+  const v = parseInt(el.value);
+  document.getElementById(valId).textContent = fmt(v);
+  const min = parseInt(el.min), max = parseInt(el.max);
+  const pct = ((v - min) / (max - min) * 100) + '%';
+  el.style.setProperty('--pct', pct);
+  if (valId === 'prodVal') state.production = v;
+  if (valId === 'priceVal') state.price = v;
+  if (valId === 'costVal') state.cost = v;
+  if (valId === 'targetVal') state.target = v;
+}
+
+// ─── CALCULATIONS ───
+function calc() {
+  const prod = state.production;
+  const price = state.price;
+  const cost = state.cost;
+  const margin = Math.max(0, price - cost);
+  const monthlyRevenue = prod * 1000 * price / 100000; // lakhs
+  const monthlyProfit = prod * 1000 * margin / 100000;
+  const carbonRevPerTonne = 2.2 * 160 * 84; // credits * $/credit * INR/$ in rupees
+  const monthlyCarbonRev = state.checks.carbon ? (prod * carbonRevPerTonne / 100000) : 0;
+  const uncollectedCarbon = !state.checks.carbon ? (prod * carbonRevPerTonne / 100000) : 0;
+
+  // Phase projections
+  const ph1Prod = Math.max(prod, 50);
+  const ph2Prod = Math.max(prod * 3, 200);
+  const ph3Prod = Math.max(prod * 8, 800);
+  const ph4Prod = Math.max(state.target, 1000);
+
+  function phaseRev(p) {
+    const certMultiplier = state.checks.ebc ? 1 : 0.7;
+    const productRev = p * 1000 * (price * 1.4 * certMultiplier) / 100000;
+    const carbonRev = p * carbonRevPerTonne / 100000;
+    return { product: productRev, carbon: carbonRev, total: productRev + carbonRev };
+  }
+
+  const gaps = {
+    lab: state.checks.lab,
+    ebc: state.checks.ebc,
+    puro: state.checks.carbon,
+    fco: state.checks.fco,
+    msme: state.checks.msme,
+    pvtltd: state.checks.pvtltd,
+    fpo: state.checks.fpo,
+    dealers: state.checks.dealers,
+    digital: state.checks.digital,
+    govtscheme: state.checks.govtscheme,
+    export: state.checks.export
+  };
+
+  const gapCount = Object.values(gaps).filter(v => !v).length;
+  const completePct = Math.round((Object.values(gaps).filter(Boolean).length / Object.values(gaps).length) * 100);
+
+  return {
+    prod, price, cost, margin, monthlyRevenue, monthlyProfit,
+    monthlyCarbonRev, uncollectedCarbon,
+    ph1: phaseRev(ph1Prod), ph2: phaseRev(ph2Prod),
+    ph3: phaseRev(ph3Prod), ph4: phaseRev(ph4Prod),
+    ph1Prod, ph2Prod, ph3Prod, ph4Prod,
+    gaps, gapCount, completePct
+  };
+}
+
+function fmt(n) {
+  if (n >= 100) return '₹' + Math.round(n) + 'L';
+  if (n >= 10) return '₹' + n.toFixed(1) + 'L';
+  return '₹' + n.toFixed(1) + 'L';
+}
+
+// ─── PRIORITY ACTIONS ───
+function getPriorityActions() {
+  const actions = [];
+  const c = state.checks;
+  const stage = state.stage;
+  const goal = state.goal;
+
+  if (!c.lab) actions.push({ rank: 1, title: 'Get biochar lab-tested immediately', desc: 'Send samples to UAS Bangalore or ICAR-NBSS&LUP. Test: carbon %, pH, H/C ratio, heavy metals. Without this, EBC certification and premium pricing are blocked.', when: 'now', tags: ['Week 1', 'EBC prerequisite'] });
+  if (!c.ebc) actions.push({ rank: !c.lab ? 2 : 1, title: 'Apply for EBC / IBI certification', desc: 'Visit ebc-certification.org. Only MASH Makes in Karnataka is EBC-certified. Being the second gives you a major pricing advantage — ₹12–18/kg becomes ₹25–55/kg overnight.', when: !c.lab ? 'week' : 'now', tags: ['Month 1–3', '₹70–130L/mo uplift'] });
+  if (!c.carbon) actions.push({ rank: !c.ebc ? 3 : 1, title: 'Register on Puro.earth for carbon credits', desc: `Every tonne produced without registration = ₹${Math.round(2.2 * 160 * 84 / 1000)}K in credits permanently lost. At ${state.production}t/month, that's ₹${Math.round(state.production * 2.2 * 160 * 84 / 100000 * 10)/10}L/month uncollected.`, when: 'now', tags: ['Month 1–4', 'Highest ROI action'] });
+  if (!c.fpo) actions.push({ rank: 4, title: 'Partner with 5 FPOs in your target district', desc: `Karnataka has 1,200+ FPOs. Each partnership = 300–2,000 farmers reached instantly. Offer 15–20% margin. ${state.state === 'karnataka' ? 'Target Vijayapura, Dharwad, Haveri FPOs first — highest SOC deficit zones.' : 'Contact district ATMA office for FPO directory.'}`, when: 'month', tags: ['Month 2–4', 'Volume multiplier'] });
+  if (!c.dealers) actions.push({ rank: 5, title: 'Onboard 20 agri-input dealers this month', desc: 'Give dealers 12–18% margin + free 50 kg trial stock + Kannada product materials. Train them on soil carbon crisis pitch in 2 hours. Each dealer = 50–300 farmers reached passively.', when: 'month', tags: ['Month 2', 'Scale instantly'] });
+  if (!c.msme) actions.push({ rank: 6, title: 'Register MSME and Startup India', desc: 'Free, takes < 30 minutes each. Unlocks priority lending, government scheme eligibility, and tender participation. Visit udyamregistration.gov.in and startupindia.gov.in.', when: 'now', tags: ['Day 1', 'Free to do'] });
+  if (!c.fco) actions.push({ rank: 7, title: 'Apply for FCO Registration', desc: 'Fertilizer Control Order registration is legally mandatory to sell biochar as a soil amendment in India. Apply at raitamitra.karnataka.gov.in.', when: 'week', tags: ['Week 2', 'Legal requirement'] });
+  if (!c.govtscheme) actions.push({ rank: 8, title: 'Apply for NMSA and Bio-Energy Mission subsidies', desc: 'NMSA offers up to 50% capital subsidy on biochar production costs. National Bio-Energy Mission offers 25–40% on pyrolysis equipment. Free money that most producers never apply for.', when: 'month', tags: ['Month 2', 'Up to 50% subsidy'] });
+  if (goal === 'export' && !c.export) actions.push({ rank: 3, title: 'Contact BharatChar for EU export aggregation', desc: 'BharatChar (Rajkot) has existing EU distribution relationships. EU export price = €400–900/tonne vs ₹15–25K domestically. Same product, 3–5× revenue.', when: 'month', tags: ['Month 3', 'Export channel'] });
+  if (state.markets.tm_industrial) actions.push({ rank: 4, title: `Contact ${state.state === 'karnataka' ? 'JSW Steel Bellary' : 'Tata Steel or SAIL'} for industrial supply`, desc: `${state.state === 'karnataka' ? 'JSW Bellary is a 12M MT/year plant needing biochar to replace coal.' : 'Tata Steel already uses 30,000t/year of biochar.'} Single industrial contract = 500–2,000t/month at ₹8–15/kg.`, when: 'month', tags: ['Month 3–6', 'Volume play'] });
+
+  return actions.sort((a, b) => a.rank - b.rank).slice(0, 7);
+}
+
+// ─── STATE-SPECIFIC CONTACTS ───
+function getContacts() {
+  const stateContacts = {
+    karnataka: [
+      { name: 'ATMA Karnataka', action: 'Get empaneled, request Kisan Mela slot & FLD partnership', url: 'raitamitra.karnataka.gov.in' },
+      { name: 'Coffee Board of India', action: 'Coffee husk biochar pilot for Kodagu & Chikmagalur estates', url: 'indiacoffee.gov.in' },
+      { name: 'NABARD Karnataka RO', action: 'Rural Innovation Fund loan for scale-up', url: 'nabard.org (Bengaluru)' },
+      { name: 'JSW Steel Bellary', action: 'Industrial biochar supply for blast furnace decarbonization', url: 'jsw.in (Bengaluru HQ)' },
+      { name: 'Startup Karnataka', action: 'Grant funding + investor network + mentoring', url: 'startup.karnataka.gov.in' },
+      { name: 'Varaha (VIPP)', action: 'Industrial Partners Program for carbon credit issuance', url: 'varaha.earth' },
+    ],
+    andhra: [
+      { name: 'AP ATMA Offices', action: 'Get empaneled as approved biochar input supplier', url: 'apagrisnet.gov.in' },
+      { name: 'Rythu Bharosa Kendras', action: 'Distribution through 10,000+ farmer service centers', url: 'rbk.ap.gov.in' },
+      { name: 'NABARD AP RO', action: 'Rural Innovation Fund loan for scale-up', url: 'nabard.org (Hyderabad)' },
+      { name: 'NREDCAP', action: 'Bio-energy scheme subsidies for pyrolysis units', url: 'nredcap.in' },
+      { name: 'Varaha (VIPP)', action: 'Carbon credit registration and MRV support', url: 'varaha.earth' },
+      { name: 'BharatChar', action: 'EU export aggregation channel', url: 'bharatchar.com' },
+    ],
+    telangana: [
+      { name: 'ATMA Telangana', action: 'Empanelment and field demonstration programme', url: 'agri.telangana.gov.in' },
+      { name: 'Varaha (Telangana project)', action: 'Corn-residue biochar project — MRV partnership', url: 'varaha.earth' },
+      { name: 'NABARD Telangana RO', action: 'Low-interest agri-processing loan', url: 'nabard.org (Hyderabad)' },
+      { name: 'T-Hub', action: 'Agri-tech startup incubation and investor access', url: 'thub.co' },
+      { name: 'TSIIC', action: 'Industrial land and infrastructure support', url: 'tsiic.telangana.gov.in' },
+      { name: 'BharatChar', action: 'EU export channel for certified biochar', url: 'bharatchar.com' },
+    ],
+  };
+  return stateContacts[state.state] || stateContacts.karnataka;
+}
+
+// ─── FEEDSTOCK INSIGHTS ───
+function getFeedstockInsight() {
+  const insights = {
+    agri_residue: { name: 'Agricultural residue', premium: false, bestFor: 'Soil amendment for cereal and oilseed crops. High volume, low cost feedstock.', carbonYield: '1.8–2.2', tip: 'Ensure feedstock is free of pesticide contamination — required for EBC certification.' },
+    coffee_husk: { name: 'Coffee husks', premium: true, bestFor: 'Premium coffee estate biochar with circular economy story. EU horticulture market.', carbonYield: '2.0–2.5', tip: 'Coffee husk biochar tells a perfect circular story — estate waste returned to estate soil. Charge ₹40–60/kg.' },
+    coconut_shell: { name: 'Coconut shells', premium: true, bestFor: 'Premium EU export grade biochar. High carbon content, low heavy metals.', carbonYield: '2.2–2.8', tip: 'Coconut shell biochar is highly valued in EU markets at €700–900/tonne. Prioritize EBC certification and export.' },
+    sugarcane: { name: 'Sugarcane bagasse', premium: false, bestFor: 'Large-volume soil amendment. Good for sugarcane zone soil restoration.', carbonYield: '1.6–2.0', tip: 'Partner with sugar mills for near-free feedstock at scale. High volume play.' },
+    rice_straw: { name: 'Rice/paddy straw', premium: false, bestFor: 'Replaces stubble burning in Punjab/Haryana. Government interest in this feedstock.', carbonYield: '1.5–1.9', tip: 'Government schemes specifically target stubble burning alternatives. Use this for NMSA applications.' },
+    wood_waste: { name: 'Wood waste / sawdust', premium: true, bestFor: 'Consistent quality, EU-grade biochar. Good for Puro.earth carbon credit issuance.', carbonYield: '2.3–2.8', tip: 'Wood-based biochar is most accepted by Puro.earth and European buyers. Prioritize this for carbon credits.' },
+    bamboo: { name: 'Bamboo', premium: true, bestFor: 'High-carbon yield, Northeast India advantage. Carbon credits and soil amendment.', carbonYield: '2.4–3.0', tip: 'Bamboo Genie (India) is demonstrating this model. Bamboo sequesters more carbon per tonne than wood waste.' },
+    mixed: { name: 'Mixed feedstocks', premium: false, bestFor: 'Flexible production. Blend to optimize carbon content and availability.', carbonYield: '1.8–2.3', tip: 'For carbon credits, document each feedstock type separately. EBC requires consistent composition per certified batch.' },
+  };
+  return insights[state.feedstock] || insights.agri_residue;
+}
+
+// ─── MAIN UPDATE FUNCTION ───
+let planBuilt = false;
+function updatePlan() {
+  const name = document.getElementById('bizName')?.value || '';
+  state.name = name;
+  state.state = document.getElementById('bizState')?.value || 'karnataka';
+  state.feedstock = document.getElementById('feedstock')?.value || 'agri_residue';
+  state.production = parseInt(document.getElementById('production')?.value) || 50;
+  state.price = parseInt(document.getElementById('sellingPrice')?.value) || 18;
+  state.cost = parseInt(document.getElementById('prodCost')?.value) || 10;
+  state.target = parseInt(document.getElementById('targetProd')?.value) || 500;
+  state.budget = document.getElementById('budget')?.value || 'medium';
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('planContent').style.display = 'block';
+  renderPlan();
+}
+
+function generateFull() {
+  updatePlan();
+  planBuilt = true;
+  document.getElementById('resultsPanel').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── RENDER PLAN ───
+function renderPlan() {
+  const d = calc();
+  const actions = getPriorityActions();
+  const contacts = getContacts();
+  const fi = getFeedstockInsight();
+  const stageName = { idea: 'Idea Stage', production: 'Production Stage', sales: 'Sales & Growth', established: 'Established Business' }[state.stage] || 'Growth Stage';
+  const stateDisplayName = { karnataka: 'Karnataka', andhra: 'Andhra Pradesh', telangana: 'Telangana', maharashtra: 'Maharashtra', gujarat: 'Gujarat', tamilnadu: 'Tamil Nadu', kerala: 'Kerala', punjab: 'Punjab', haryana: 'Haryana', mp: 'Madhya Pradesh', up: 'Uttar Pradesh' }[state.state] || 'India';
+  const bizName = state.name || 'Your Business';
+
+  const monthlyTotal = d.monthlyRevenue + d.monthlyCarbonRev;
+  const currentLeaking = !state.checks.carbon ? d.uncollectedCarbon.toFixed(1) : '0.0';
+  const certMultiplier = state.checks.ebc ? 1.0 : 0.0;
+  const potentialPrice = Math.round(state.price * (state.checks.ebc ? 1.0 : 1.45));
+
+  // Phase bars (relative to phase 4)
+  const maxRev = d.ph4.total;
+  function barH(rev) { return Math.max(8, Math.round((rev / maxRev) * 110)) + 'px'; }
+  function barColor(i) { return ['#0F6E56','#1D9E75','#c8790f','#4a3fa3'][i]; }
+
+  const html = `
+  <div class="fade-in">
+
+    <div class="results-header">
+      <div>
+        <div class="results-title">${bizName}<br><span>${stateDisplayName} · ${stageName}</span></div>
+        <div class="results-meta">${d.completePct}% business readiness · ${d.gapCount} critical gaps identified · Plan updates live as you fill the form</div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+    </div>
+
+    ${d.uncollectedCarbon > 0 ? `
+    <div class="alert alert-danger">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-body">
+        <div class="alert-title">You are losing ₹${d.uncollectedCarbon.toFixed(1)}L per month in uncollected carbon credits</div>
+        <div class="alert-text">At ${state.production} tonnes/month without Puro.earth registration, ₹${(d.uncollectedCarbon * 12).toFixed(0)}L per year in carbon credit revenue is permanently lost. Register now — it takes 2–4 months. Every month of delay cannot be recovered.</div>
+      </div>
+    </div>` : ''}
+
+    ${!state.checks.ebc ? `
+    <div class="alert alert-warn">
+      <div class="alert-icon">📋</div>
+      <div class="alert-body">
+        <div class="alert-title">No EBC certification: selling at ₹${state.price}/kg instead of potential ₹${Math.round(state.price * 1.5)}/kg</div>
+        <div class="alert-text">EBC certification unlocks a 40–60% price premium plus EU export markets. On ${state.production} tonnes/month, that gap is ₹${(state.production * 1000 * (state.price * 0.5) / 100000).toFixed(1)}L/month in unrealized revenue.</div>
+      </div>
+    </div>` : `
+    <div class="alert alert-success">
+      <div class="alert-icon">✅</div>
+      <div class="alert-body">
+        <div class="alert-title">EBC certification active — you are in the premium tier</div>
+        <div class="alert-text">Your certified biochar commands a 40–60% price premium and is eligible for EU export and carbon credit issuance. Focus on scaling volume and opening the carbon credit revenue stream.</div>
+      </div>
+    </div>`}
+
+    <!-- KEY METRICS -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-num" style="color:var(--green)">${fmt(monthlyTotal)}</div>
+        <div class="metric-label">Potential revenue/month at current scale</div>
+        <div class="metric-delta ${d.monthlyCarbonRev > 0 ? 'delta-up' : 'delta-warn'}">${d.monthlyCarbonRev > 0 ? '+ Carbon credits active' : '⚡ Carbon credits not yet active'}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" style="color:var(--amber)">${fmt(d.ph4.total)}</div>
+        <div class="metric-label">Target revenue/month at ${state.target}t</div>
+        <div class="metric-delta delta-up">↑ ${Math.round(d.ph4.total / Math.max(monthlyTotal, 0.1))}× current</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" style="color:${d.margin > 0 ? 'var(--green)' : 'var(--red)'}">${d.margin > 0 ? Math.round(d.margin / state.price * 100) : 0}%</div>
+        <div class="metric-label">Current gross margin per kg</div>
+        <div class="metric-delta ${d.margin > 5 ? 'delta-up' : 'delta-warn'}">₹${d.margin}/kg net</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" style="color:${d.completePct >= 60 ? 'var(--green)' : d.completePct >= 30 ? 'var(--amber)' : 'var(--red)'}">${d.completePct}%</div>
+        <div class="metric-label">Business readiness score</div>
+        <div class="metric-delta ${d.gapCount <= 3 ? 'delta-up' : 'delta-bad'}">${d.gapCount} gaps to close</div>
+      </div>
+    </div>
+
+    <!-- GAP ANALYSIS -->
+    <div class="section-block">
+      <div class="section-block-head">
+        <div class="section-block-title">
+          <div class="section-block-icon" style="background:var(--pale)">🎯</div>
+          Business Readiness Gap Analysis
+        </div>
+        <div style="font-size:12px;color:var(--muted)">${d.completePct}% complete</div>
+      </div>
+      <div class="section-block-body">
+        ${[
+          { key: 'lab', label: 'Biochar lab test report', done: state.checks.lab, impact: 'Blocks EBC cert & premium pricing' },
+          { key: 'ebc', label: 'EBC / IBI certification', done: state.checks.ebc, impact: '+40–60% price, EU export, credits' },
+          { key: 'carbon', label: 'Carbon credits (Puro.earth)', done: state.checks.carbon, impact: `+₹${Math.round(2.2*160*84/1000)}K/tonne additional income` },
+          { key: 'fco', label: 'FCO registration (legal)', done: state.checks.fco, impact: 'Required to sell as soil input' },
+          { key: 'msme', label: 'MSME + Startup India', done: state.checks.msme, impact: 'Scheme access, priority lending' },
+          { key: 'fpo', label: 'FPO distribution network', done: state.checks.fpo, impact: '300–2,000 farmers per FPO' },
+          { key: 'dealers', label: 'Agri-dealer network', done: state.checks.dealers, impact: 'Scale sales without direct effort' },
+          { key: 'govtscheme', label: 'Govt scheme funding', done: state.checks.govtscheme, impact: 'Up to 50% capital subsidy' },
+          { key: 'export', label: 'Export / IEC registration', done: state.checks.export, impact: 'EU market at ₹36–81K/tonne' },
+        ].map(g => `
+          <div class="gap-row">
+            <div class="gap-label">${g.label}<div style="font-size:11px;color:var(--muted)">${g.impact}</div></div>
+            <div class="gap-bar-wrap"><div class="gap-bar" style="width:${g.done ? '100%' : '0%'};background:${g.done ? 'var(--mint)' : 'var(--border)'}"></div></div>
+            <div class="gap-status ${g.done ? 'status-done' : 'status-gap'}">${g.done ? '✓ Done' : '✗ Gap'}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- PRIORITY ACTIONS -->
+    <div class="section-block">
+      <div class="section-block-head">
+        <div class="section-block-title">
+          <div class="section-block-icon" style="background:#fcebeb">⚡</div>
+          Priority Actions — Ranked by Revenue Impact
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Updates as you change inputs</div>
+      </div>
+      <div class="section-block-body">
+        <div class="action-list">
+          ${actions.map((a, i) => `
+          <div class="action-item">
+            <div class="action-rank rank-${Math.min(i+1,5)}">${i+1}</div>
+            <div class="action-content">
+              <div class="action-title">${a.title}</div>
+              <div class="action-desc">${a.desc}</div>
+              <div>
+                <span class="action-meta meta-${a.when}">${a.when === 'now' ? '🔴 Do Today' : a.when === 'week' ? '🟡 This Week' : '🟢 This Month'}</span>
+                ${a.tags ? a.tags.map(t => `<span style="font-size:10px;color:var(--muted);margin-left:6px">${t}</span>`).join('') : ''}
+              </div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE PROJECTIONS -->
+    <div class="section-block">
+      <div class="section-block-head">
+        <div class="section-block-title">
+          <div class="section-block-icon" style="background:var(--amber-light)">📈</div>
+          Revenue Projections — Dual-Stream Model
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Based on ${state.production}t/month → ${state.target}t/month target</div>
+      </div>
+      <div class="section-block-body">
+        <div class="rev-chart">
+          ${[
+            { label: 'Now', prod: d.monthlyRevenue, carbon: d.monthlyCarbonRev, tonnes: state.production },
+            { label: 'Phase 1', prod: d.ph1.product, carbon: d.ph1.carbon, tonnes: d.ph1Prod },
+            { label: 'Phase 2', prod: d.ph2.product, carbon: d.ph2.carbon, tonnes: d.ph2Prod },
+            { label: 'Phase 3', prod: d.ph3.product, carbon: d.ph3.carbon, tonnes: d.ph3Prod },
+            { label: 'Phase 4', prod: d.ph4.product, carbon: d.ph4.carbon, tonnes: d.ph4Prod },
+          ].map((b, i) => `
+          <div class="rev-bar-wrap">
+            <div class="rev-bar-value" style="color:${['#888','var(--green)','var(--green)','var(--amber)','#4a3fa3'][i]};font-size:${i===0?'10':'11'}px">${fmt(b.prod + b.carbon)}</div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;gap:2px">
+              <div class="rev-bar" style="height:${barH(b.carbon)};background:${['#ddd','#9FE1CB','#9FE1CB','#f5c87a','#b8b0f0'][i]};opacity:0.8"></div>
+              <div class="rev-bar" style="height:${barH(b.prod)};background:${barColor(Math.min(i, 3))}"></div>
+            </div>
+            <div class="rev-bar-label">${b.label}</div>
+            <div style="font-size:9px;color:var(--muted);text-align:center">${b.tonnes}t</div>
+          </div>`).join('')}
+        </div>
+        <div style="display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:4px">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--mint);border-radius:2px;margin-right:4px"></span>Product sales</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#9FE1CB;border-radius:2px;margin-right:4px"></span>Carbon credits</span>
+        </div>
+
+        <table class="proj-table" style="margin-top:16px">
+          <thead><tr><th>Phase</th><th>Timeline</th><th>Production</th><th>Product Rev</th><th>Carbon Credits</th><th>Total/Month</th></tr></thead>
+          <tbody>
+            <tr><td>Current</td><td>Now</td><td>${state.production}t</td><td class="num-green">${fmt(d.monthlyRevenue)}</td><td class="num-green">${fmt(d.monthlyCarbonRev)}</td><td class="num-green">${fmt(monthlyTotal)}</td></tr>
+            <tr class="highlight"><td><strong>Phase 1</strong></td><td>0–6 mo</td><td>${d.ph1Prod}t</td><td class="num-green">${fmt(d.ph1.product)}</td><td class="num-green">${fmt(d.ph1.carbon)}</td><td class="num-green">${fmt(d.ph1.total)}</td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>6–18 mo</td><td>${d.ph2Prod}t</td><td class="num-green">${fmt(d.ph2.product)}</td><td class="num-green">${fmt(d.ph2.carbon)}</td><td class="num-green">${fmt(d.ph2.total)}</td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>18–36 mo</td><td>${d.ph3Prod}t</td><td class="num-amber">${fmt(d.ph3.product)}</td><td class="num-amber">${fmt(d.ph3.carbon)}</td><td class="num-amber">${fmt(d.ph3.total)}</td></tr>
+            <tr><td><strong>Phase 4</strong></td><td>36+ mo</td><td>${state.target}t</td><td class="num-purple">${fmt(d.ph4.product)}</td><td class="num-purple">${fmt(d.ph4.carbon)}</td><td class="num-purple">${fmt(d.ph4.total)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PHASE ROADMAP -->
+    <div class="section-block">
+      <div class="section-block-head">
+        <div class="section-block-title">
+          <div class="section-block-icon" style="background:var(--pale)">🗺</div>
+          36-Month Roadmap
+        </div>
+      </div>
+      <div class="section-block-body" style="padding-top:16px;padding-bottom:16px">
+        <div class="phase-timeline" style="margin-bottom:20px">
+          <div class="phase-block ph1"><div class="phase-block-label">Phase 1</div><div class="phase-block-title">Foundation</div><div class="phase-block-meta">0–6 months</div></div>
+          <div class="phase-block ph2"><div class="phase-block-label">Phase 2</div><div class="phase-block-title">Distribution</div><div class="phase-block-meta">6–18 months</div></div>
+          <div class="phase-block ph3"><div class="phase-block-label">Phase 3</div><div class="phase-block-title">Pan-India</div><div class="phase-block-meta">18–36 months</div></div>
+          <div class="phase-block ph4" style="background:#4a3fa3"><div class="phase-block-label">Phase 4</div><div class="phase-block-title">International</div><div class="phase-block-meta">36+ months</div></div>
+        </div>
+        <div class="roadmap-list">
+          ${[
+            { phase: 1, color: '#0F6E56', title: state.checks.lab ? 'Upgrade production & get EBC certification' : 'Lab test → EBC/IBI certification', body: state.checks.lab ? `Production tested. Apply for EBC certification (ebc-certification.org). Register on Puro.earth.${!state.checks.fco ? ' Apply for FCO registration at raitamitra.karnataka.gov.in.' : ''}` : `Send biochar to UAS Bangalore for full characterization. Then apply for EBC certification and Puro.earth registration. These unlock premium pricing and carbon credits.`, tags: ['₹'+Math.round(state.price*1.4)+'/kg target price', 'Carbon credits activated', 'Government schemes'] },
+            { phase: 1, color: '#0F6E56', title: 'Apply for NMSA + NABARD subsidies', body: `NMSA offers up to 50% capital subsidy. National Bio-Energy Mission offers 25–40% on equipment. NABARD Rural Innovation Fund for scale-up loan at 4–6% interest. These reduce your capex significantly.`, tags: ['Up to 50% subsidy', 'Low-interest loans', 'Free to apply'] },
+            { phase: 2, color: '#1D9E75', title: `Build ${stateDisplayName} distribution: FPOs + dealers + ${state.feedstock === 'coffee_husk' ? 'coffee estates' : 'ATMA channel'}`, body: `Onboard 5 FPOs and 20 agri-input dealers in your priority zone. ${state.state === 'karnataka' ? 'North Karnataka (Dharwad, Vijayapura) is your highest-priority zone — worst SOC deficit, most receptive farmers.' : 'Contact local ATMA office for FPO directory and Kisan Mela dates.'} Each channel multiplies your reach by 10×.`, tags: ['300–2000 farmers/FPO', '12–18% dealer margin', 'Kannada materials'] },
+            { phase: 2, color: '#1D9E75', title: `Launch premium product: ${fi.bestFor.split('.')[0]}`, body: `${fi.tip} Feedstock: ${fi.name}. Carbon credit yield: ${fi.carbonYield} tCO₂e per tonne. ${fi.premium ? 'This feedstock commands EU premium pricing.' : 'Build a biochar-compost blend to move up the value chain.'}`, tags: [fi.premium ? 'EU export grade' : 'Value-add blend', `${fi.carbonYield} tCO₂e/t`, fi.premium ? '₹40–60/kg' : '₹25–32/kg'] },
+            { phase: 3, color: '#c8790f', title: state.state === 'karnataka' ? 'Expand to AP/Telangana via franchise model' : 'Multi-state franchise expansion', body: `Hub-and-spoke franchise model: you supply technology, EBC umbrella, carbon credit aggregation. Local partners supply land, biomass, labor. Revenue split: 60% franchise / 40% you. Target 5–10 franchise units across states.`, tags: ['Zero capex expansion', 'Carbon credit network', '60/40 split'] },
+            { phase: 3, color: '#c8790f', title: `Industrial B2B: ${state.state === 'karnataka' ? 'JSW Steel Bellary + construction sector' : 'Steel, cement, construction'}`, body: `Contact ${state.state === 'karnataka' ? 'JSW Steel Bellary sustainability team' : 'Tata Steel / SAIL procurement'}. Biochar replacing coal injection in blast furnaces. Single industrial contract = 500–2,000t/month at ₹8–15/kg. Cement and construction applications also opening up.`, tags: ['500–2000t/month', '₹8–15/kg bulk', 'Long-term contracts'] },
+            { phase: 4, color: '#4a3fa3', title: 'Carbon credit corporate offtake agreements', body: `Approach corporate CDR buyers: Microsoft, Google, Lufthansa via Puro.earth marketplace. ${state.state === 'andhra' || state.state === 'gujarat' ? 'Varaha\'s Gujarat project (Prosopis Juliflora feedstock) demonstrated this model perfectly.' : 'Varaha Bengaluru has shown Indian producers can land deals with Microsoft and Google.'} Target 5,000–30,000 tonne multi-year offtake agreements.`, tags: ['$150–300/tCO₂e', '3–7 year contracts', 'Revenue certainty'] },
+            { phase: 4, color: '#4a3fa3', title: `EU physical export: ${fi.name}`, body: `EU peat ban = massive demand for Indian biochar. EBC-certified product at €400–900/tonne (₹36–81K/tonne) vs ₹15–25K domestically. Partner with BharatChar (Rajkot) as export aggregator for instant EU distribution access.`, tags: ['3–5× domestic price', 'EU peat ban tailwind', 'BharatChar channel'] },
+          ].map(r => `
+          <div class="roadmap-item">
+            <div class="roadmap-line">
+              <div class="roadmap-node" style="background:${r.color}">${r.phase}</div>
+              <div class="roadmap-connector"></div>
+            </div>
+            <div class="roadmap-content">
+              <div class="roadmap-step-title">${r.title}</div>
+              <div class="roadmap-step-body">${r.body}</div>
+              <div class="roadmap-tags">${r.tags.map(t => `<span class="roadmap-tag">${t}</span>`).join('')}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- KEY CONTACTS -->
+    <div class="section-block">
+      <div class="section-block-head">
+        <div class="section-block-title">
+          <div class="section-block-icon" style="background:var(--amber-light)">📞</div>
+          Key Contacts for ${stateDisplayName}
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Tailored to your state</div>
+      </div>
+      <div class="section-block-body">
+        <div class="contact-grid">
+          ${contacts.map(c => `
+          <div class="contact-card">
+            <div class="contact-name">${c.name}</div>
+            <div class="contact-action">${c.action}</div>
+            <div class="contact-url">→ ${c.url}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+  </div>`;
+
+  document.getElementById('planContent').innerHTML = html;
+}
+
+// ─── INIT ───
+updatePlan();
+</script>
+</body>
+</html>
